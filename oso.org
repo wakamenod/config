@@ -26,10 +26,15 @@ worktree セッションを確認なしで始めてよいか。
 
 業務用の Mac では、聞いてほしければこの 2 行を消す。
 
+- =mode= : 新しいセッションを ="native"= （oso 自身の画面で =claude -p= を動かす）で始めるか、
+  ="tui"= （端末で Claude Code の TUI）で始めるか。信頼したプロジェクトでだけ native になる。
+  TUI に戻すなら、この行を消すか ="tui"= にする。起動時に読む
+
 #+BEGIN_SRC toml
 [sessions]
 agents_start_without_asking = true
 agents_start_limit = "none"
+mode = "native"
 #+END_SRC
 
 * キー
@@ -45,4 +50,17 @@ Emacs と同じウィンドウ移動（Option+h/j/k/l）。
 "s-l" = "windmove-right"
 "s-j" = "windmove-down"
 "s-k" = "windmove-up"
+#+END_SRC
+
+検索メニュー（Emacs の =M-s= の hydra と同じ位置）。
+今あるのは =f=（プロジェクトのファイルを探す）と =r=（プロジェクトを grep）。
+
+#+BEGIN_SRC toml
+"M-s" = { menu = "search" }
+#+END_SRC
+
+レビュー（=C-x v r= と同じ）。レビューがなければメニュー、あればレイアウトに入る、右スロットから diff に戻る、diff で元のウィンドウに戻す。=C-u C-c r= で常にメニュー。
+
+#+BEGIN_SRC toml
+"C-c r" = "review-layout"
 #+END_SRC
