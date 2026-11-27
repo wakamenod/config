@@ -37,6 +37,23 @@ agents_start_limit = "none"
 mode = "native"
 #+END_SRC
 
+* space のオーケストレーター
+
+space のオーケストレーターが、同じ space のネイティブの作業セッションの許可に
+=session_answer= で答えてよいツール（ADR 0186）。書かなければ何も任せない。
+
+- 1 回の許可を 1 回だけ。「常に許可」にはならない。誰が答えたかはその行とエコー欄に出る
+- 次はいつも自分に回る: 質問と計画、MCP のツール、秘密らしい名前のファイル、
+  作業セッションのディレクトリの外や =.git= =.claude= =.mcp.json= 、
+  組み込みの禁止パターン（push、merge、curl、ssh、sudo、rm -r、kill、claude、oso など）
+- =orchestrator-answers-deny= に書いたパターンは組み込みの禁止パターンに足される（外せない）
+- 名前とコマンドを書かれたとおりに見るだけなので、Bash は最後はオーケストレーターの判断頼み
+
+#+BEGIN_SRC toml
+[spaces]
+orchestrator-answers = ["Read", "Grep", "Glob", "Edit", "Write", "Bash"]
+#+END_SRC
+
 * キー
 
 =[keys.global]= に Emacs 記法のキー列と、コマンド名（または =false= で無効化）を書く。
@@ -59,7 +76,7 @@ Emacs と同じウィンドウ移動（Option+h/j/k/l）。
 "M-s" = { menu = "search" }
 #+END_SRC
 
-レビュー（=C-x v r= と同じ）。レビューがなければメニュー、あればレイアウトに入る、右スロットから diff に戻る、diff で元のウィンドウに戻す。=C-u C-c r= で常にメニュー。
+レビュー（=C-c a v= と同じ。=C-x v r= はなくなった）。最後に離れたレビューを前回のまま開く、右スロットから diff に戻る、diff で元のウィンドウに戻す。=C-u C-c r= で常にメニュー。
 
 #+BEGIN_SRC toml
 "C-c r" = "review-layout"
