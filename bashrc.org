@@ -121,4 +121,9 @@ fi
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 fi
+
+# oso のターミナルのシェル統合 (プロンプトの位置を oso に知らせる。copy mode の C-c M-p/n などで使う)。starship の後に読む
+if [[ $TERM_PROGRAM == oso ]] && command -v oso >/dev/null 2>&1; then
+    eval "$(oso shell-integration bash)"
+fi
 #+END_SRC

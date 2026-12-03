@@ -81,3 +81,65 @@ Emacs と同じウィンドウ移動（Option+h/j/k/l）。
 #+BEGIN_SRC toml
 "C-c r" = "review-layout"
 #+END_SRC
+
+* ブラウザ
+
+oso のブラウザ（CEF、ADR 0206）の設定。
+
+- =extensions= : 入れる拡張機能。Chrome Web Store から取り、署名を確かめて起動のたびに展開し直す。
+  使えるのは ="ublock-origin-lite"= と ="1password"= だけ。書かなければ uBlock Origin Lite だけ。
+  変えたら =M-x browser-update-check= で取ってきて、=oso-restart= で効く
+- 1Password は、初めてのとき 1Password の Settings → Browser → Add Browser で oso を加える
+
+#+BEGIN_SRC toml
+[browser]
+extensions = ["ublock-origin-lite", "1password"]
+#+END_SRC
+
+* enghi
+
+enghi（ローカルの wiki と GTD のサーバー）の場所。書くと =C-c n c=（Inbox に取り込む）と
+=C-c n p=（タスクの一覧）が使えるようになる。書かなければ enghi のコマンドは隠れ、oso は何も呼ばない。
+Emacs の enghi.el の =enghi-server-url= と同じ場所。
+
+#+BEGIN_SRC toml
+[enghi]
+url = "http://127.0.0.1:7777"
+#+END_SRC
+
+* 検索（migemo）
+
+ローマ字で日本語を探す migemo の辞書。isearch（=C-s=）、ジャンプ、補完の =%= 付きの語で使う。
+oso は GPL の辞書を同梱できないので（ADR 0020、0116）、Emacs と同じ cmigemo の辞書を指す。
+書かなければ、ひらがなとカタカナにだけ当たる。
+
+#+BEGIN_SRC toml
+[search]
+migemo-dictionary = "/opt/homebrew/share/migemo/utf-8/migemo-dict"
+#+END_SRC
+
+* jejeje のテスト実行
+
+=je test= がサンプルごとに動かすコマンド。拡張子ごとに =[jejeje.run.<拡張子>]= で書く（ADR 0191）。
+oso が持っているのは cpp/c/rs/go/py/js/rb の分だけなので、それ以外は書かないと
+「No run command for .sh files」になる。
+
+- =run= : サンプルごとに動かすコマンド。単語のリストで、先頭がプログラム。
+  =je= が空白で分けるので、空白を含む単語は書けない
+- =compile= : 書けば =run= の前に一度動かす
+- 使える置き換えは ={file}=、={dir}=、={stem}=、={out}= だけ。書いた表は oso の同じ拡張子の分を丸ごと置き換える
+
+#+BEGIN_SRC toml
+[jejeje.run.sh]
+run = ["bash", "{file}"]
+#+END_SRC
+
+* 保存
+
+保存のときに、行末の空白とファイル末尾の空行を消す（ADR 0113）。消すのは、開いてから（または前の保存から）
+編集した行だけ（Emacs の ws-butler と同じ）なので、他人のファイルを保存しても差分が荒れない。
+
+#+BEGIN_SRC toml
+[save]
+trim-whitespace = true
+#+END_SRC
