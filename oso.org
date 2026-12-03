@@ -136,10 +136,23 @@ run = ["bash", "{file}"]
 
 * 保存
 
-保存のときに、行末の空白とファイル末尾の空行を消す（ADR 0113）。消すのは、開いてから（または前の保存から）
-編集した行だけ（Emacs の ws-butler と同じ）なので、他人のファイルを保存しても差分が荒れない。
+保存のときに、行末の空白とファイル末尾の空行を消す（ADR 0113）。
+
+- ="all"= : ファイル全体の行から消す（Emacs の whitespace-cleanup と同じ）
+- =true= : 開いてから（または前の保存から）編集した行だけ（Emacs の ws-butler と同じ）。
+  他人のファイルを保存しても差分が荒れない
+- =false= : 何もしない（書かないときと同じ）
+
+=indent= は、保存のときに字下げを整える（ADR 0216）。oso が字下げの規則を持つ言語
+（Rust、TOML、CSS、JSON、HTML、JS/TS、Go、Ruby、C/C++、Bash）だけに効く。
+文字列やヒアドキュメントの中の行は動かさない。値は =trim-whitespace= と同じ 3 つ。
+
+- ="all"= : ファイル全体（=C-x h C-M-\= と同じ）
+- =true= : 開いてから（または前の保存から）編集した行だけ
+- =false= : 何もしない（書かないときと同じ）
 
 #+BEGIN_SRC toml
 [save]
-trim-whitespace = true
+trim-whitespace = "all"
+indent = "all"
 #+END_SRC
