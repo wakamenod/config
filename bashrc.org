@@ -46,7 +46,6 @@ if [[ "$machine" == "Mac" ]]; then
     # Android SDK
     export PATH=$HOME/Library/Android/sdk/tools:$PATH
     export PATH=$HOME/Library/Android/sdk/platform-tools:$PATH    # For gcal-org
-    export PATH="$PATH:$HOME/.lmstudio/bin"
     export PATH="$HOME/.docker/bin:$PATH"
     # export GPG_TTY=$(tty)
     export LDFLAGS=-L/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib
@@ -90,7 +89,10 @@ export HISTCONTROL=ignoredups
 HISTIGNORE=history
 
 export HISTSIZE=50000
-HISTFILE=$HOME/.bash_history
+# ファイルに残す件数は無制限 (-1)
+HISTFILESIZE=-1
+# 既定の ~/.bash_history は、この設定を読まない bash が 500 行に切り詰めるので使わない
+HISTFILE=$HOME/.local/state/bash/history
 
 # 履歴を上書きせず追記し、プロンプトごとに保存・他のタブの分を読み込む
 shopt -s histappend

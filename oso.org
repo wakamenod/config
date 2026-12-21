@@ -26,6 +26,11 @@ worktree セッションを確認なしで始めてよいか。
 
 業務用の Mac では、聞いてほしければこの 2 行を消す。
 
+- =agents_restart_without_asking= : true なら、自分が起動したセッション（信頼したプロジェクト内）が
+  エージェントの道具 =restart= で oso を再起動するとき聞かない（ADR 0230）。起動時に読む。
+  新しい版が入っていないときや、起動時だけ読む安全に関わる設定がディスク上で変わったときは、それでも聞く。
+  =M-x agent-restarts-ask= で次の起動まで確認に戻せる
+
 - =mode= : 新しいセッションを ="native"= （oso 自身の画面で =claude -p= を動かす）で始めるか、
   ="tui"= （端末で Claude Code の TUI）で始めるか。信頼したプロジェクトでだけ native になる。
   TUI に戻すなら、この行を消すか ="tui"= にする。起動時に読む
@@ -34,6 +39,7 @@ worktree セッションを確認なしで始めてよいか。
 [sessions]
 agents_start_without_asking = true
 agents_start_limit = "none"
+agents_restart_without_asking = true
 mode = "native"
 #+END_SRC
 
@@ -69,6 +75,16 @@ Emacs と同じウィンドウ移動（Option+h/j/k/l）。
 "s-k" = "windmove-up"
 #+END_SRC
 
+ウィンドウの入れ替え（Shift+Option+h/j/k/l、Emacs の =windmove-swap-states-*=）。
+選択はバッファについて動き、ウィンドウの大きさは変わらない。
+
+#+BEGIN_SRC toml
+"S-s-h" = "windmove-swap-states-left"
+"S-s-l" = "windmove-swap-states-right"
+"S-s-j" = "windmove-swap-states-down"
+"S-s-k" = "windmove-swap-states-up"
+#+END_SRC
+
 検索メニュー（Emacs の =M-s= の hydra と同じ位置）。
 今あるのは =f=（プロジェクトのファイルを探す）と =r=（プロジェクトを grep）。
 
@@ -90,10 +106,34 @@ oso のブラウザ（CEF、ADR 0206）の設定。
   使えるのは ="ublock-origin-lite"= と ="1password"= だけ。書かなければ uBlock Origin Lite だけ。
   変えたら =M-x browser-update-check= で取ってきて、=oso-restart= で効く
 - 1Password は、初めてのとき 1Password の Settings → Browser → Add Browser で oso を加える
+- =[[browser.own_extensions]]= : 自分で作った拡張機能（最大4つ、#1177 以降のビルド）。
+  自分の鍵で署名した .crx を、その鍵から決まる ID と一緒に書く。初めて読み込むときに y で許可する。
+  - cloudworks-reports : クラウドワークステックの作業報告書に残り時間を出す拡張。
+    鍵は =~/keys/cloudworks-reports.pem= （リポジトリに入れない）。
+    変えたら oso のチェックアウトで
+    =just pack-extension ~/Projects/SideProjects/cloudworks_reports/extension ~/keys/cloudworks-reports.pem ~/Projects/SideProjects/cloudworks_reports/cloudworks-reports.crx=
+    で作り直し、 =M-x browser-extensions-reload= で読み直す
+  - atcoder-progress : AtCoder の ABC 進捗表を出す拡張（[[https://github.com/wakamenod/atcoder-progress-extension][atcoder-progress-extension]]）。
+    リポジトリのいちばん上が拡張のフォルダなので、.crx はリポジトリの外（隣）に置く。
+    鍵は =~/keys/atcoder-progress.pem= 。 =npm install= したまま作ると =node_modules= まで入るので注意。
+    変えたら
+    =just pack-extension ~/Projects/SideProjects/atcoder-progress-extension ~/keys/atcoder-progress.pem ~/Projects/SideProjects/atcoder-progress-extension.crx=
+    で作り直し、 =M-x browser-extensions-reload= で読み直す
+  - 一覧と、読み込まれなかった理由は =M-x browser-extensions=
 
 #+BEGIN_SRC toml
 [browser]
 extensions = ["ublock-origin-lite", "1password"]
+
+[[browser.own_extensions]]
+name = "cloudworks-reports"
+id = "bfkpcelpjhafegihlgjhmjjhjcbbdnjp"
+package = "~/Projects/SideProjects/cloudworks_reports/cloudworks-reports.crx"
+
+[[browser.own_extensions]]
+name = "atcoder-progress"
+id = "ghmgfpamllbfikiongkdbbdgbjepialf"
+package = "~/Projects/SideProjects/atcoder-progress-extension.crx"
 #+END_SRC
 
 * enghi
@@ -128,10 +168,15 @@ oso が持っているのは cpp/c/rs/go/py/js/rb の分だけなので、それ
   =je= が空白で分けるので、空白を含む単語は書けない
 - =compile= : 書けば =run= の前に一度動かす
 - 使える置き換えは ={file}=、={dir}=、={stem}=、={out}= だけ。書いた表は oso の同じ拡張子の分を丸ごと置き換える
+- Ruby : oso の PATH では =/usr/bin/ruby= （2.6）が先に来るので、mise にファイルのディレクトリの
+  =mise.toml= から版を選ばせる（たとえば =~/Projects/Procon= では Ruby 3.4）
 
 #+BEGIN_SRC toml
 [jejeje.run.sh]
 run = ["bash", "{file}"]
+
+[jejeje.run.rb]
+run = ["mise", "exec", "--", "ruby", "{file}"]
 #+END_SRC
 
 * 保存
@@ -155,4 +200,51 @@ run = ["bash", "{file}"]
 [save]
 trim-whitespace = "all"
 indent = "all"
+#+END_SRC
+
+* Org
+
+Org ファイルを、見出しの深さに合わせて字下げして表示する（Emacs の org-startup-indented t と同じ。ADR 0237）。
+1 段 2 文字。テキストは変わらず、表示だけ。ファイルの =#+STARTUP: indent= / =noindent= があればそちらが優先。
+
+#+BEGIN_SRC toml
+[org]
+startup-indented = true
+#+END_SRC
+
+見出しの星と箇条書きの記号を、Emacs の org-modern と同じ記号で描く（ADR 0240）。
+見出しの最後の星が深さごとに ◉ ○ ◈ ◇ ✳、=-= と =+= が ◦、字下げした =*= が •。
+表示だけでテキストは変わらない。=M-x org-modern-mode= でバッファごとに切り替えられる。
+
+#+BEGIN_SRC toml
+modern = true
+#+END_SRC
+
+src ブロックの中で TAB と RET を押すと、その言語の oso の規則で字下げする（ADR 0242）。
+=src-content-indentation= はコードを =#+begin_src= の行から何文字下げるか（0〜8、既定 2）。
+Emacs の =org-edit-src-content-indentation 0= に合わせて 0 にする。
+
+#+BEGIN_SRC toml
+src-content-indentation = 0
+#+END_SRC
+
+強調の記号（=*太字*= や =/斜体/= など）を隠し、中身だけをその書式で表示する
+（Emacs の org-hide-emphasis-markers t と同じ。ADR 0244）。カーソルのある行だけは書いたとおりに出る。
+リンクは既定で説明だけを表示する（=link-descriptive=）。
+=M-x org-toggle-emphasis-markers= と =M-x org-toggle-link-display= でバッファごとに切り替えられる。
+
+#+BEGIN_SRC toml
+hide-emphasis-markers = true
+#+END_SRC
+
+* メッセージ
+
+「Saved」やエラーなどのメッセージを、下の echo 行ではなく toast（ウィンドウ右上の小さな浮き窓）で出す（ADR 0301）。
+toast は幅がウィンドウの 40% まで、2 行まで。それより長いものは … で切り、全文は =C-h e= の *Messages* に残る。
+=Mark set= や =Quit= のようにキーの結果を確かめるだけの言葉は、toast ではなくヘッダに薄く 1.5 秒出る。
+echo 行に戻すなら、この行を消すか ="echo"= にする。
+
+#+BEGIN_SRC toml
+[ui]
+messages = "toast"
 #+END_SRC
