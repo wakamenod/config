@@ -248,3 +248,18 @@ echo 行に戻すなら、この行を消すか ="echo"= にする。
 [ui]
 messages = "toast"
 #+END_SRC
+
+* 書体
+
+oso の書体（ADR 0337）。書体名を並べると前から順に試し、入っている最初の 1 つを使う。どれも入っていなければ SF Mono か Menlo に戻り、一度だけ知らせる。
+保存すればすぐ効く。=M-x set-font= で選んだ書体は、次に起動するまでこれより優先される。
+- Go Mono Square UD: Go Mono ＋ BIZ UD明朝
+- OpenMono Square: OpenMono ＋ BIZ UDゴシック
+- Go Mono Square: Go Mono ＋ しっぽり明朝（今までのもの）
+フォントは github.com/wakamenod/square-fonts（プライベート）の Releases に置いてある。zip を展開して =~/Library/Fonts= に入れる。
+
+上の「メッセージ」の =[ui]= の続きなので、=[ui]= は書かない（TOML では同じ表を 2 回書けない）。この節は「メッセージ」のすぐ後ろに置いておく。
+
+#+BEGIN_SRC toml
+font = ["Go Mono Square UD", "OpenMono Square", "Go Mono Square"]
+#+END_SRC
