@@ -252,17 +252,23 @@ messages = "toast"
 * 書体
 
 oso の書体（ADR 0337）。書体名を並べると前から順に試し、入っている最初の 1 つを使う。どれも入っていなければ SF Mono か Menlo に戻り、一度だけ知らせる。
-保存すればすぐ効く。=M-x set-font= で選んだ書体は、次に起動するまでこれより優先される。
+保存すればすぐ効く。=M-x set-font= で選んだ書体はこれより優先され、oso の再起動でも残り、ここを書き換えると外れる。
+
+今は素の OpenMono。日本語の字を持たないので、日本語は macOS がヒラギノ角ゴシックで補う。
+OpenMono は github.com/anomalyco/openmono の Releases（OpenMono-1.002.zip、OFL）。ttf/ の標準幅の 18 書体だけを =~/Library/Fonts= に入れる。
+Condensed 系は同じ「OpenMono」の名前を持つので入れない。
+OpenMono の無い PC では Menlo（どの macOS にもある）になる。「SF Mono」は名前では引けないので並べても効かない。
+
+日本語を合成した書体（github.com/wakamenod/square-fonts（プライベート）の Releases。zip を展開して =~/Library/Fonts= に入れる）:
 - Go Mono Square UD: Go Mono ＋ BIZ UD明朝
 - OpenMono Square: OpenMono ＋ BIZ UDゴシック
 - Go Mono Square: Go Mono ＋ しっぽり明朝（今までのもの）
-フォントは github.com/wakamenod/square-fonts（プライベート）の Releases に置いてある。zip を展開して =~/Library/Fonts= に入れる。
 
 上の「メッセージ」の =[ui]= の続きなので、=[ui]= は書かない（TOML では同じ表を 2 回書けない）。この節は「メッセージ」のすぐ後ろに置いておく。
 
 行の高さは文字サイズの 1.3 倍（ADR 0324。1 から 2 まで。書かなければフォントが求める高さ、約 1.2 倍）。
 
 #+BEGIN_SRC toml
-font = ["Go Mono Square UD", "OpenMono Square", "Go Mono Square"]
+font = ["OpenMono", "Menlo"]
 line_height = 1.3
 #+END_SRC
