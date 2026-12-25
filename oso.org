@@ -31,6 +31,10 @@ worktree セッションを確認なしで始めてよいか。
   新しい版が入っていないときや、起動時だけ読む安全に関わる設定がディスク上で変わったときは、それでも聞く。
   =M-x agent-restarts-ask= で次の起動まで確認に戻せる
 
+- =orchestrators_remove_worktrees_without_asking= : true なら、space のオーケストレーターが自分の space の
+  worktree を消すとき聞かない（ADR 0331）。main に入っていないものも含む。起動時に読む。
+  未コミットのファイルはパッチに保存され、ブランチも残る
+
 - =mode= : 新しいセッションを ="native"= （oso 自身の画面で =claude -p= を動かす）で始めるか、
   ="tui"= （端末で Claude Code の TUI）で始めるか。信頼したプロジェクトでだけ native になる。
   TUI に戻すなら、この行を消すか ="tui"= にする。起動時に読む
@@ -40,6 +44,7 @@ worktree セッションを確認なしで始めてよいか。
 agents_start_without_asking = true
 agents_start_limit = "none"
 agents_restart_without_asking = true
+orchestrators_remove_worktrees_without_asking = true
 mode = "native"
 #+END_SRC
 
