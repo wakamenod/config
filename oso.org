@@ -48,17 +48,6 @@ orchestrators_remove_worktrees_without_asking = true
 mode = "native"
 #+END_SRC
 
-=[sessions.notify]= : セッションが入力待ち・完了・失敗になったとき、Dock のアイコンを動かして知らせるか。
-既定では 3 つとも true。false にすると、エコー欄の 1 行も出なくなる。変更はすぐ効く。
-音と見やすい表示で知らせる仕組みができるまで、止めておく。
-
-#+BEGIN_SRC toml
-[sessions.notify]
-needs_input = false
-done = false
-failed = false
-#+END_SRC
-
 * space のオーケストレーター
 
 space のオーケストレーターが、同じ space のネイティブの作業セッションの許可に
